@@ -4,6 +4,43 @@ Below are all 10 experiments using Kali Linux / Ubuntu terminal commands, arrang
 Open Terminal (Ctrl + Alt + T) and follow each experiment in order.
 
 Experiment 1: Memory Forensics using Volatility 3
+Assignment 1: Reproducing the lab with a source checkout (Linux)
+
+Use this updated workflow for cridex.vmem. It supersedes the older
+requirements.txt installation step below for a current source checkout.
+
+sudo apt update
+sudo apt install python3 python3-pip python3-venv git -y
+git clone --branch stable https://github.com/volatilityfoundation/volatility3.git
+cd volatility3
+python3 -m venv venv
+source venv/bin/activate
+python -m pip install -e ".[full]"
+python vol.py -h
+
+Use the actual path to cridex.vmem wherever IMAGE appears below.
+Quote the path if it contains spaces.
+
+python vol.py -f IMAGE windows.info
+python vol.py -f IMAGE windows.pslist > process.txt
+python vol.py -f IMAGE windows.pstree
+python vol.py -f IMAGE windows.psscan
+python vol.py -f IMAGE windows.cmdline
+python vol.py -f IMAGE windows.filescan
+python vol.py -f IMAGE windows.registry.hivelist
+python vol.py -f IMAGE windows.malware.malfind
+python vol.py -f IMAGE windows.registry.printkey --offset 0xe1a19b60 --key 'Software\Microsoft\Windows\CurrentVersion\Run'
+
+The registry hive offset above is specific to the analyzed cridex.vmem image.
+For a different image, obtain its hive offset using windows.registry.hivelist.
+
+The netscan command in the original lab is incompatible with this XP image in
+the tested Volatility version. Preserve stderr when recording plugin failures:
+
+python vol.py -f IMAGE windows.netscan > network.txt 2> network-errors.txt
+
+Original lab steps (retained for reference):
+
 1. Update Linux
 
 
