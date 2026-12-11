@@ -1,0 +1,1015 @@
+CS17239 Cyber Forensics Lab – Complete Linux Commands
+Below are all 10 experiments using Kali Linux / Ubuntu terminal commands, arranged from installation to execution and output.
+
+Open Terminal (Ctrl + Alt + T) and follow each experiment in order.
+
+Experiment 1: Memory Forensics using Volatility 3
+1. Update Linux
+
+
+bash
+sudo apt update
+sudo apt upgrade -y
+2. Install dependencies
+
+
+bash
+sudo apt install python3 python3-pip python3-venv git -y
+3. Download Volatility 3
+
+
+bash
+git clone https://github.com/volatilityfoundation/volatility3.git
+cd volatility3
+4. Install dependencies
+
+
+bash
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+5. Check installation
+
+
+bash
+python vol.py -h
+6. Analyse memory dump
+
+Assume the memory file is memory.raw.
+
+
+bash
+python vol.py -f memory.raw windows.info
+7. Process analysis
+
+
+bash
+python vol.py -f memory.raw windows.pslist
+python vol.py -f memory.raw windows.pstree
+python vol.py -f memory.raw windows.psscan
+8. Command-line analysis
+
+
+bash
+python vol.py -f memory.raw windows.cmdline
+9. Network analysis
+
+
+bash
+python vol.py -f memory.raw windows.netscan
+10. File analysis
+
+
+bash
+python vol.py -f memory.raw windows.filescan
+11. Registry analysis
+
+
+bash
+python vol.py -f memory.raw windows.registry.hivelist
+12. Save output
+
+
+bash
+python vol.py -f memory.raw windows.pslist > process.txt
+python vol.py -f memory.raw windows.netscan > network.txt
+Experiment 2: System Call Analysis using strace
+1. Install strace
+
+
+bash
+sudo apt update
+sudo apt install strace -y
+2. Check version
+
+
+bash
+strace -V
+3. Trace a command
+
+
+bash
+strace ls
+4. Trace with timestamps
+
+
+bash
+strace -tt ls
+5. Save output
+
+
+bash
+strace -o output.txt ls
+6. Trace file operations
+
+
+bash
+strace -e trace=openat ls
+7. Trace read and write operations
+
+
+bash
+strace -e trace=read,write ls
+8. Trace process-related calls
+
+
+bash
+strace -e trace=process ls
+9. Trace a process
+
+
+bash
+strace -p PID
+10. View output
+
+
+bash
+cat output.txt
+11. Find errors
+
+
+bash
+grep ENOENT output.txt
+grep EACCES output.txt
+Experiment 3: Network Analysis using Nmap and Wireshark
+1. Install tools
+
+
+bash
+sudo apt update
+sudo apt install nmap wireshark tcpdump -y
+2. Check versions
+
+
+bash
+nmap --version
+wireshark --version
+3. Check IP address
+
+
+bash
+ip addr
+4. Basic Nmap scan
+
+
+bash
+nmap 127.0.0.1
+5. TCP connect scan
+
+
+bash
+nmap -sT 127.0.0.1
+6. Service detection
+
+
+bash
+nmap -sV 127.0.0.1
+7. Save scan result
+
+
+bash
+nmap -oN result.txt 127.0.0.1
+8. Start Wireshark
+
+
+bash
+sudo wireshark
+9. Capture packets using terminal
+
+
+bash
+sudo tcpdump -i any -w capture.pcap
+Press Ctrl+C to stop.
+
+10. Read captured packets
+
+
+bash
+tcpdump -r capture.pcap
+11. Apply Wireshark filters
+
+
+text
+ip
+tcp
+udp
+icmp
+dns
+http
+tcp.port == 80
+12. Open captured file
+
+
+bash
+wireshark capture.pcap
+Experiment 4: Network Forensics using BruteShark and Live-Forensicator
+Some versions of these tools are Windows-oriented. If your lab requires Linux, use the following Linux network-forensics workflow as an alternative.
+
+1. Install required tools
+
+
+bash
+sudo apt update
+sudo apt install git tcpdump tshark wireshark -y
+2. Check network interfaces
+
+
+bash
+ip link show
+3. Capture network traffic
+
+
+bash
+sudo tcpdump -i any -w network.pcap
+Press Ctrl+C to stop.
+
+4. Verify capture
+
+
+bash
+ls -lh network.pcap
+file network.pcap
+5. Read packet details
+
+
+bash
+tshark -r network.pcap
+6. Display IP addresses
+
+
+bash
+tshark -r network.pcap -T fields -e ip.src -e ip.dst
+7. Display protocols
+
+
+bash
+tshark -r network.pcap -q -z io,phs
+8. Display TCP conversations
+
+
+bash
+tshark -r network.pcap -q -z conv,tcp
+9. Display DNS traffic
+
+
+bash
+tshark -r network.pcap -Y dns
+10. Open the capture in Wireshark
+
+
+bash
+wireshark network.pcap
+Experiment 5: Digital Forensics using WinHex and ExifTool
+WinHex is Windows-specific. On Linux, use xxd, hexedit and ExifTool for equivalent basic file examination.
+
+1. Install tools
+
+
+bash
+sudo apt update
+sudo apt install libimage-exiftool-perl xxd hexedit sleuthkit -y
+2. Verify installation
+
+
+bash
+exiftool -ver
+xxd -h
+3. Create a sample file
+
+
+bash
+echo "Cyber Forensics Laboratory" > sample.txt
+4. View hexadecimal contents
+
+
+bash
+xxd sample.txt
+5. Open hexadecimal editor
+
+
+bash
+hexedit sample.txt
+6. Create a forensic image of a test file
+
+
+bash
+dd if=sample.txt of=sample.img bs=512 status=progress
+7. Calculate MD5 hash
+
+
+bash
+md5sum sample.img
+8. Calculate SHA256 hash
+
+
+bash
+sha256sum sample.img
+9. Extract image metadata
+
+
+bash
+exiftool image.jpg
+10. Display complete metadata
+
+
+bash
+exiftool -a -u -g1 image.jpg
+11. Display date and camera information
+
+
+bash
+exiftool -DateTimeOriginal -Make -Model image.jpg
+12. Check file type
+
+
+bash
+file image.jpg
+Experiment 6: Digital Forensics Investigation using Autopsy
+1. Update packages
+
+
+bash
+sudo apt update
+2. Install Autopsy
+
+
+bash
+sudo apt install autopsy -y
+If your Ubuntu/Kali repository does not provide it, install the Linux release from the official Autopsy website.
+
+3. Launch Autopsy
+
+
+bash
+autopsy
+4. Open browser
+
+For the older Autopsy interface, open the local URL displayed by the terminal.
+
+5. Create a new case
+
+Click New Case.
+
+Enter case name.
+
+Enter case number.
+
+Select destination folder.
+
+Click Finish.
+
+6. Add evidence
+
+Click Add Data Source.
+
+Select Disk Image.
+
+Choose your forensic image.
+
+Select ingest modules.
+
+Start analysis.
+
+7. Analyse files
+
+Use the GUI to examine:
+
+File System.
+
+Deleted Files.
+
+Web History.
+
+Recent Activity.
+
+Keyword Search.
+
+File Metadata.
+
+8. Analyse timeline
+
+Open Timeline and examine file timestamps and user activity.
+
+9. Generate report
+
+Select Generate Report and save the investigation report.
+
+Experiment 7: Docker Container Log Collection
+1. Install Docker
+
+
+bash
+sudo apt update
+sudo apt install docker.io -y
+2. Start Docker
+
+
+bash
+sudo systemctl start docker
+3. Enable Docker
+
+
+bash
+sudo systemctl enable docker
+4. Check version
+
+
+bash
+docker --version
+5. Pull test image
+
+
+bash
+sudo docker pull hello-world
+6. Run container
+
+
+bash
+sudo docker run --name testcontainer hello-world
+7. List containers
+
+
+bash
+sudo docker ps -a
+8. Display logs
+
+
+bash
+sudo docker logs testcontainer
+9. Run Nginx container
+
+
+bash
+sudo docker run -d --name logtest nginx
+10. View Nginx logs
+
+
+bash
+sudo docker logs logtest
+11. Inspect logging configuration
+
+
+bash
+sudo docker inspect logtest
+12. Check Docker logging driver
+
+
+bash
+sudo docker info --format '{{.LoggingDriver}}'
+13. Remove containers
+
+
+bash
+sudo docker rm -f logtest testcontainer
+Experiment 8: Disk Partitioning and Management in Linux
+Linux uses fdisk, parted and lsblk instead of Windows DiskPart.
+
+Safe practice using a virtual disk image
+1. Install tools
+
+
+bash
+sudo apt update
+sudo apt install fdisk parted gparted util-linux -y
+2. Display disks
+
+
+bash
+lsblk
+3. Display disk information
+
+
+bash
+sudo fdisk -l
+4. Create a test disk image
+
+
+bash
+dd if=/dev/zero of=disk.img bs=1M count=100
+5. Connect the image as a loop device
+
+
+bash
+sudo losetup --find --show --partscan disk.img
+Note the returned device, for example /dev/loop0.
+
+6. Create a partition table
+
+Replace /dev/loop0 with your returned device.
+
+
+bash
+sudo parted /dev/loop0
+Inside parted:
+
+
+text
+mklabel gpt
+mkpart primary ext4 1MiB 100%
+print
+quit
+7. Refresh partition information
+
+
+bash
+sudo partprobe /dev/loop0
+lsblk
+8. Format the test partition
+
+
+bash
+sudo mkfs.ext4 /dev/loop0p1
+9. Create mount directory
+
+
+bash
+sudo mkdir -p /mnt/forensics
+10. Mount partition
+
+
+bash
+sudo mount /dev/loop0p1 /mnt/forensics
+11. Check mounted partition
+
+
+bash
+df -h
+12. Create a test file
+
+
+bash
+sudo touch /mnt/forensics/test.txt
+13. Unmount partition
+
+
+bash
+sudo umount /mnt/forensics
+14. Disconnect loop device
+
+
+bash
+sudo losetup -d /dev/loop0
+Experiment 9: Traffic Analysis and Intrusion Detection using Nmap, Zeek and Snort
+Part A: Nmap
+1. Install Nmap
+
+
+bash
+sudo apt update
+sudo apt install nmap -y
+2. Check version
+
+
+bash
+nmap --version
+3. Basic scan
+
+
+bash
+nmap 127.0.0.1
+4. TCP connect scan
+
+
+bash
+nmap -sT 127.0.0.1
+5. Service detection
+
+
+bash
+nmap -sV 127.0.0.1
+6. Save output
+
+
+bash
+nmap -oN nmap-result.txt 127.0.0.1
+Part B: Zeek
+1. Install Zeek
+
+
+bash
+sudo apt update
+sudo apt install zeek -y
+2. Check version
+
+
+bash
+zeek --version
+3. Create directory
+
+
+bash
+mkdir ~/zeek-lab
+cd ~/zeek-lab
+4. Analyse PCAP file
+
+
+bash
+zeek -r capture.pcap
+5. List generated files
+
+
+bash
+ls -l
+6. View connection logs
+
+
+bash
+cat conn.log
+7. View DNS logs
+
+
+bash
+cat dns.log
+8. View HTTP logs
+
+
+bash
+cat http.log
+9. View notice logs
+
+
+bash
+cat notice.log
+10. Search IP addresses
+
+
+bash
+grep "192.168" conn.log
+Part C: Snort
+1. Install Snort
+
+
+bash
+sudo apt update
+sudo apt install snort -y
+2. Check version
+
+
+bash
+snort -V
+3. Create rules file
+
+
+bash
+mkdir ~/snort-lab
+cd ~/snort-lab
+nano local.rules
+4. Add three detection rules
+
+
+text
+alert icmp any any -> any any (msg:"ICMP Traffic Detected"; sid:1000001; rev:1;)
+
+alert tcp any any -> any 80 (msg:"HTTP Port Traffic Detected"; sid:1000002; rev:1;)
+
+alert udp any any -> any 53 (msg:"DNS Traffic Detected"; sid:1000003; rev:1;)
+Save using Ctrl+O, Enter and Ctrl+X.
+
+5. Check Snort configuration
+
+For Snort 2:
+
+
+bash
+sudo snort -T -c /etc/snort/snort.conf
+For Snort 3, use its snort.lua configuration.
+
+6. Analyse an instructor-provided PCAP
+
+For Snort 2:
+
+
+bash
+sudo snort -r capture.pcap -c /etc/snort/snort.conf -R local.rules -A console
+For Snort 3:
+
+
+bash
+sudo snort -r capture.pcap -c /etc/snort/snort.lua -R local.rules -A alert_fast
+7. Save results
+
+
+bash
+sudo snort -r capture.pcap -c /etc/snort/snort.conf -R local.rules -A console > alerts.txt
+Experiment 10: Malware Detection and File Analysis using YARA
+1. Install YARA
+
+
+bash
+sudo apt update
+sudo apt install yara -y
+2. Check version
+
+
+bash
+yara --version
+3. Create working directory
+
+
+bash
+mkdir ~/yara-lab
+cd ~/yara-lab
+4. Create sample files
+
+
+bash
+echo "malware analysis suspicious" > sample1.txt
+echo "normal file" > sample2.txt
+5. Create YARA rule
+
+
+bash
+nano test.yar
+Write:
+
+
+yara
+rule Malware_Test
+{
+    strings:
+        $a = "malware"
+        $b = "analysis"
+        $c = "suspicious"
+
+    condition:
+        any of them
+}
+6. Execute YARA rule
+
+
+bash
+yara test.yar sample1.txt
+7. Scan multiple files
+
+
+bash
+yara test.yar sample1.txt sample2.txt
+8. Create case-insensitive rule
+
+
+bash
+nano case.yar
+Write:
+
+
+yara
+rule Case_Test
+{
+    strings:
+        $a = "malware" nocase
+        $b = "virus" nocase
+        $c = "suspicious" nocase
+
+    condition:
+        ($a and $b) or ($c and not $b)
+}
+9. Execute rule
+
+
+bash
+yara case.yar sample1.txt
+10. Create hexadecimal rule
+
+
+bash
+nano hex.yar
+Write:
+
+
+yara
+rule Hex_Test
+{
+    strings:
+        $hex = { 4D 5A 90 00 }
+
+    condition:
+        $hex
+}
+11. Execute hexadecimal rule
+
+
+bash
+yara hex.yar sample1.txt
+12. Scan complete directory
+
+
+bash
+yara -r test.yar ~/yara-lab/
+13. Save output
+
+
+bash
+yara -r test.yar ~/yara-lab/ > results.txt
+14. Display results
+
+
+bash
+cat results.txt
+Final Linux command revision sheet
+Experiment
+
+Main Linux commands
+
+1. Volatility
+
+python vol.py
+
+2. System Calls
+
+strace
+
+3. Nmap & Wireshark
+
+nmap, wireshark, tcpdump
+
+4. Network Forensics
+
+tcpdump, tshark
+
+5. WinHex & ExifTool
+
+xxd, hexedit, exiftool, dd
+
+6. Autopsy
+
+autopsy
+
+7. Docker Logs
+
+docker
+
+8. Disk Management
+
+fdisk, parted, lsblk
+
+9. Intrusion Detection
+
+nmap, zeek, snort
+
+10. YARA
+
+yara
+
+Important practical notes
+memory.raw and capture.pcap are example filenames. Use your actual lab files.
+
+Volatility commands beginning with windows. require a compatible Windows memory dump.
+
+WinHex and DiskPart are Windows tools; their Linux alternatives are used in Experiments 5 and 8.
+
+BruteShark and Live-Forensicator are not replaced by the Linux commands in Experiment 4; those commands provide equivalent basic packet-analysis activities.
+
+Snort configuration commands depend on whether you have Snort 2 or Snort 3 installed.
+
+My suggestion: Practise Experiments 2, 3, 5, 7, 8 and 10 first. They are relatively straightforward to execute entirely from a Linux terminal.
+
+If you want, I can:
+
+Include troubleshooting tips for Docker log commands
+Expand Experiment 10 with advanced YARA usage examples
+
+Messages beyond this point are only visible to you
+
+Today 5:16 AM
+give teh command fir windoe of q8
+
+Experiment 8 – Disk Partitioning and Management using Windows CMD (DiskPart)
+Open Command Prompt as Administrator and execute these commands one by one.
+
+1. Open DiskPart
+
+cmd
+diskpart
+2. Display available disks
+
+cmd
+list disk
+3. Select a disk
+
+cmd
+select disk 1
+4. Display partitions
+
+cmd
+list partition
+5. Create a primary partition
+
+cmd
+create partition primary size=1024
+6. Select the partition
+
+cmd
+select partition 1
+7. Format the partition
+
+cmd
+format fs=ntfs quick
+8. Assign a drive letter
+
+cmd
+assign letter=E
+9. Display volumes
+
+cmd
+list volume
+10. Remove partition (optional)
+
+cmd
+delete partition
+11. Exit DiskPart
+
+cmd
+exit
+Additional useful commands
+Operation
+
+Command
+
+Clean disk
+
+clean
+
+Create logical partition
+
+create partition logical
+
+Format FAT32
+
+format fs=fat32 quick
+
+Change drive letter
+
+assign letter=F
+
+View selected disk
+
+detail disk
+
+View selected partition
+
+detail partition
+
+Exit CMD
+
+exit
+
+Important
+ Use a virtual disk or spare test disk. Never run clean or delete partition on your main Windows disk because these commands can destroy data.
+
+Result: Disk partitioning, formatting, assigning drive letters and managing volumes were performed using Windows DiskPart commands.
+
+
+Log in for personalized, step-by-step guidance.
+
+
+Log in
+
+Sign up for free
+how to install diskpart
+
+DiskPart does not need to be installed. It is already built into Windows 10 and Windows 11.
+
+How to open DiskPart
+Press Windows + R.
+
+Type cmd.
+
+Press Ctrl + Shift + Enter to open CMD as Administrator.
+
+Type:
+
+
+cmd
+diskpart
+5. Press Enter.
+
+diskpart | Microsoft Learn
+ 
+Verify DiskPart is working
+Type:
+
+
+cmd
+list disk
+To exit:
+
+
+cmd
+exit
+Installation not required
+Note: If Windows says DiskPart is not recognized, check that you are using Windows CMD and run:
+
+
+cmd
+C:\Windows\System32\diskpart.exe
+
+This might also interest you.
+Learn more
+
+
+HP
+Manage the Full Device Lifecycle
+Explore HP Lifecycle Services
+Ad
+
+ChatGPT is AI and can make mistakes.
